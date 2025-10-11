@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import UserSubscription from "@/models/userSubscription"; // Import the UserSubscription model
 import { connectToDB } from "@/lib/mongodb"; // Import the connectToDB function
 

@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { MAX_FREE_COUNTS } from "@/constants";
 import UserApiLimit from "@/models/userApiLimit"; // Import the UserApiLimit model
 import { connectToDB } from "@/lib/mongodb"; // Import the connectToDB function
@@ -32,7 +32,7 @@ export const increaseApiLimit = async () => {
 
 export const checkApiLimit = async () => {
     
-    const { userId } = auth();
+    const { userId } = await auth();
     
     if (!userId) {
         return false;
@@ -53,7 +53,7 @@ export const checkApiLimit = async () => {
 
 export const getApiLimitCount = async () => {
     
-    const { userId } = auth();
+    const { userId } = await auth();
     
     if (!userId) {
         return 0;

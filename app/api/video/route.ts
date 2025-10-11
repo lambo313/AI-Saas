@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import Replicate from "replicate";
 
@@ -7,7 +7,7 @@ import { checkSubscription } from "@/lib/subscription";
 
 
 const replicate = new Replicate({
-    auth: process.env.REPLICATE_API_TOKEN!,
+    auth: process.env.REPLICATE_API_TOKEN || "",
 });
 
 
@@ -15,12 +15,16 @@ export async function POST(
     req: Request
 )   {
     try {
-        const { userId } = auth();
+        const { userId } = await auth();
         const body = await req.json();
         const { prompt } = body;
 
         if (!userId) {
             return new NextResponse("Unauthorized", {status: 401})
+        }
+
+        if (!replicate.auth) {
+            return new NextResponse("Replicate API Token not configured", { status: 500})
         }
 
         if (!prompt) {
@@ -43,14 +47,24 @@ export async function POST(
             }
           );
           
-          if (!isPro) {
+        if (!isPro) {
             await increaseApiLimit();
-            }
+        }
 
         return NextResponse.json(response);
 
-    } catch (error) {
+    } catch (error: any) {
         console.log("[VIDEO_ERROR]", error);
+        
+        // Handle specific Replicate API errors
+        if (error.response?.status === 402) {
+            return new NextResponse("Insufficient Replicate credits. Please add credits to your Replicate account.", { status: 402 });
+        }
+        
+        if (error.response?.status === 401) {
+            return new NextResponse("Invalid Replicate API token", { status: 500 });
+        }
+        
         return new NextResponse("Internal error", { status: 500})
     }
 };
